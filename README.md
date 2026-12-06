@@ -6,33 +6,34 @@ A [BetterDiscord](https://betterdiscord.app/) plugin that stops new messages fro
 
 In a busy channel, you open the reaction picker on a message and start looking for an emoji. Then someone sends a message, and the picker closes before you can choose.
 
-It does not happen right away. It starts once the channel has **60 messages loaded**, and then happens on every new message.
+## How it works
 
-## Why it happens
-
-Discord keeps at most 60 messages loaded per channel. Once that limit is reached, each new message makes Discord drop the oldest loaded message. Dropping it re-lays out the message list, and that closes any open popout, including the emoji picker.
-
-## How the plugin fixes it
-
-While an emoji picker is open, the plugin tells Discord to skip dropping old messages.
-
-- New messages still appear **instantly**. Nothing is delayed or hidden.
-- The list just grows past 60 for a moment. The first new message after you close the picker trims it back down as usual.
+- While an emoji picker is open, new messages in the **current channel** are held back for a moment.
+- As soon as the picker closes, the held messages appear in their original order. Nothing is lost.
+- Your own messages and messages in other channels are never held.
+- As a safety net, held messages are released after a maximum hold time (60 seconds by default).
 
 ## Installation
 
-1. Download [`KeepReactionPicker.plugin.js`](KeepReactionPicker.plugin.js).
+1. Download [`KeepReactionPicker.plugin.js`](https://raw.githubusercontent.com/nathan60107/KeepReactionPicker/main/KeepReactionPicker.plugin.js).
 2. Put it in your BetterDiscord plugins folder:
    - Windows: `%APPDATA%\BetterDiscord\plugins`
    - macOS: `~/Library/Application Support/BetterDiscord/plugins`
    - Linux: `~/.config/BetterDiscord/plugins`
 3. In Discord, go to **User Settings → BetterDiscord → Plugins** and enable **KeepReactionPicker**.
 
+## Settings
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| Maximum hold time (seconds) | `60` | If the picker stays open longer than this, held messages are shown anyway. |
+| Never hold my own messages | `On` | Messages you send are always shown immediately. |
+
 ## Known limitations
 
 - The picker is detected by Discord's CSS class names (`emojiPicker`, `layerContainer`). A Discord update may break this detection.
-- The plugin relies on Discord's internal `truncateTop` method. If Discord renames it, the plugin shows an error toast and does nothing.
-- The emoji picker opened from the chat input box also counts as "open". This only delays trimming old messages and has no visible effect.
+- The emoji picker opened from the chat input box also triggers holding. This is usually brief and harmless.
+- If a held message is edited or gets reactions while it is held, those updates may not show until you switch channels and come back.
 
 ## License
 
