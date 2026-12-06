@@ -2,7 +2,7 @@
  * @name KeepReactionPicker
  * @author nathan60107
  * @description Stops new incoming messages from closing the "Add Reaction" emoji picker. Messages in the current channel are held while the picker is open and shown as soon as it closes.
- * @version 1.0.1
+ * @version 1.0.2
  * @website https://github.com/nathan60107/KeepReactionPicker
  * @source https://github.com/nathan60107/KeepReactionPicker/blob/main/KeepReactionPicker.plugin.js
  * @updateUrl https://raw.githubusercontent.com/nathan60107/KeepReactionPicker/main/KeepReactionPicker.plugin.js
@@ -37,9 +37,17 @@ module.exports = class KeepReactionPicker {
             BdApi.UI.showToast(`${this.meta.name}: could not find Discord internals, plugin disabled`, { type: "error" });
             return;
         }
+        console.log(`[${this.meta.name}] started, dispatcher found`);
 
         BdApi.Patcher.instead(this.meta.name, this.Dispatcher, "dispatch", (that, args, original) => {
             const action = args[0];
+            if (action?.type === "MESSAGE_CREATE" && !this.flushing) {
+                console.log(`[${this.meta.name}] MESSAGE_CREATE seen`, {
+                    sameChannel: action.channelId === this.SelectedChannelStore.getChannelId(),
+                    optimistic: !!action.optimistic,
+                    pickerOpen: this.isPickerOpen()
+                });
+            }
             if (!this.flushing && this.shouldHold(action)) {
                 this.hold(action);
                 return Promise.resolve();
