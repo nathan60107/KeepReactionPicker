@@ -2,7 +2,7 @@
  * @name KeepReactionPicker
  * @author nathan60107
  * @description Stops new incoming messages from closing the "Add Reaction" emoji picker. Messages in the current channel are held while the picker is open and shown as soon as it closes.
- * @version 1.0.0
+ * @version 1.0.1
  * @website https://github.com/nathan60107/KeepReactionPicker
  * @source https://github.com/nathan60107/KeepReactionPicker/blob/main/KeepReactionPicker.plugin.js
  * @updateUrl https://raw.githubusercontent.com/nathan60107/KeepReactionPicker/main/KeepReactionPicker.plugin.js
@@ -27,10 +27,11 @@ module.exports = class KeepReactionPicker {
         const { Webpack } = BdApi;
         this.UserStore = Webpack.getStore("UserStore");
         this.SelectedChannelStore = Webpack.getStore("SelectedChannelStore");
+        // Every Flux store holds a reference to the dispatcher Discord actually uses.
         this.Dispatcher =
-            Webpack.getByKeys?.("dispatch", "subscribe", "_dispatch") ||
-            Webpack.getModule(m => m?.dispatch && m?.subscribe && m?._dispatch, { searchExports: true }) ||
-            this.UserStore?._dispatcher;
+            this.UserStore?._dispatcher ||
+            this.SelectedChannelStore?._dispatcher ||
+            Webpack.getModule(m => m?.dispatch && m?.subscribe && m?.unsubscribe, { searchExports: true });
 
         if (!this.Dispatcher || !this.SelectedChannelStore) {
             BdApi.UI.showToast(`${this.meta.name}: could not find Discord internals, plugin disabled`, { type: "error" });
@@ -72,6 +73,7 @@ module.exports = class KeepReactionPicker {
     hold(action) {
         if (!this.queue.length) this.holdStart = Date.now();
         this.queue.push(action);
+        console.log(`[${this.meta.name}] holding message ${action.message?.id} (${this.queue.length} held)`);
         if (!this.timer) this.timer = setInterval(() => this.check(), 200);
     }
 
