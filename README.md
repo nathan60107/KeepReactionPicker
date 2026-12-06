@@ -9,7 +9,7 @@ In a busy channel, you open the reaction picker on a message and start looking f
 ## How it works
 
 - While an emoji picker is open, new messages in the **current channel** are held back for a moment.
-- As soon as the picker closes, the held messages appear in their original order. Nothing is lost.
+- As soon as the picker closes, the held messages appear in their original order. Edits, deletions and reactions that happen meanwhile are applied after them, so nothing is lost or out of order.
 - Your own messages and messages in other channels are never held.
 - As a safety net, held messages are released after a maximum hold time (60 seconds by default).
 
@@ -33,7 +33,7 @@ In a busy channel, you open the reaction picker on a message and start looking f
 
 - The picker is detected by Discord's CSS class names (`emojiPicker`, `layerContainer`). A Discord update may break this detection.
 - The emoji picker opened from the chat input box also triggers holding. This is usually brief and harmless.
-- If a held message is edited or gets reactions while it is held, those updates may not show until you switch channels and come back.
+- While the picker is open, new messages in the current channel appear only after it closes (or after the maximum hold time).
 
 ## License
 
