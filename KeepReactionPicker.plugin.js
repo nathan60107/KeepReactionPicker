@@ -2,7 +2,7 @@
  * @name KeepReactionPicker
  * @author nathan60107
  * @description Stops new incoming messages from closing the "Add Reaction" emoji picker. Messages in the current channel are held while the picker is open and shown as soon as it closes.
- * @version 2.1.0
+ * @version 1.1.0
  * @website https://github.com/nathan60107/KeepReactionPicker
  * @source https://github.com/nathan60107/KeepReactionPicker/blob/main/KeepReactionPicker.plugin.js
  * @updateUrl https://raw.githubusercontent.com/nathan60107/KeepReactionPicker/main/KeepReactionPicker.plugin.js
